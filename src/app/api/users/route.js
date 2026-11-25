@@ -1,29 +1,23 @@
 
 import { NextResponse } from 'next/server';
-import db from '../../lib/db.js';
+import db from '@/app/lib/db';
 
-// GET: ดูข้อมูลผู้ใช้ทั้งหมด
+// GET: ดูข้อมูลผู้ใช้ทั้งหมด (ไม่ดึงคอลัมน์ password)
 export async function GET() {
   try {
-    // ตรวจสอบ Database
-    console.log('DB object:', typeof db);
-    console.log('DB query:', typeof db.query);
-
     const [rows] = await db.query(
-      'SELECT id, username FROM tbl_users'
+      'SELECT id, firstname, fullname, lastname, username, status, created_at, updated_at FROM tbl_users'
     );
 
     return NextResponse.json({
       status: 'ok',
       total: rows.length,
       data: rows,
-    }, { status: 200 });
-
+    });
   } catch (err) {
-    console.error('GET Error:', err);
-
+    console.error('Database query error:', err);
     return NextResponse.json(
-      { status: 'error', error: err.message },
+      { error: 'Database error', details: err.message },
       { status: 500 }
     );
   }
